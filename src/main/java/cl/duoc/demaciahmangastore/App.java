@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 import java.net.URL;
 
 public class App extends Application {
-    
+
     private static final String VISTA_PRINCIPAL = "/cl/duoc/demaciahmangastore/view/main-view.fxml";
 
     @Override
