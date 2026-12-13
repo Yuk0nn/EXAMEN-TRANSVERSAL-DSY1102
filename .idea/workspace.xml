@@ -6,8 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="72487c10-164e-4047-b2da-fca10c49e83b" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cl/duoc/demaciahmangastore/Launcher.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cl/duoc/demaciahmangastore/Launcher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cl/duoc/demo/hello-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/cl/duoc/demaciahmangastore/view/main-view.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -116,6 +114,9 @@
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\kmife\OneDrive\Desktop\EXAMEN-TRANSVERSAL-DSY1102" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\kmife\OneDrive\Desktop\EXAMEN-TRANSVERSAL-DSY1102\src\main\resources\cl\duoc\demaciahmangastore\view" />
     </key>
   </component>
   <component name="SharedIndexes">
