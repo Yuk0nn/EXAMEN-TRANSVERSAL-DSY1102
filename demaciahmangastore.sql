@@ -97,4 +97,4 @@ VALUES (1, 'MNG-0004', 'Cancha Dorada', 'Haruka Mizuno', 160, 5, 2, '78901234-2'
 INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
 VALUES (2, 'CMC-0001', 'Guardianes del Crepúsculo', 'Daniel Ferrer', 120, 1, 3, '77654321-7', NULL, NULL, 'DC', 'Estándar');
 INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
-VALUES (2, 'CMC-0002', 'Legado de Hierro', 'Laura Quintana', 148, 2, 4, '78901234-2', NULL, NULL, 'Marvel', 'Coleccionista'); 
+VALUES (2, 'CMC-0002', 'Legado de Hierro', 'Laura Quintana', 148, 2, 4, '78901234-2', NULL, NULL, 'Marvel', 'Coleccionista');
