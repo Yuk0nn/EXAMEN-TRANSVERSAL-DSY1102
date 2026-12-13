@@ -67,3 +67,34 @@ CREATE TABLE libro (
             AND tipo_edicion IN ('Estándar', 'Coleccionista', 'Limitada')
             AND demografia IS NULL AND genero IS NULL))
 );
+
+
+INSERT INTO tipo_libro (id_tipo, descripcion) VALUES (1, 'Manga');
+INSERT INTO tipo_libro (id_tipo, descripcion) VALUES (2, 'Cómic');
+
+INSERT INTO estado_libro (id_estado, descripcion) VALUES (1, 'Solicitado');
+INSERT INTO estado_libro (id_estado, descripcion) VALUES (2, 'En tránsito');
+INSERT INTO estado_libro (id_estado, descripcion) VALUES (3, 'En bodega');
+INSERT INTO estado_libro (id_estado, descripcion) VALUES (4, 'Vendido');
+
+
+INSERT INTO editorial (rut, nombre, telefono, correo)
+VALUES ('76123450-1', 'Editorial Norte Claro', '912345678', 'contacto@norteclaro.example.com');
+INSERT INTO editorial (rut, nombre, telefono, correo)
+VALUES ('77654321-7', 'Ediciones Cordillera Gráfica', '923456789', 'ventas@cordilleragrafica.example.com');
+INSERT INTO editorial (rut, nombre, telefono, correo)
+VALUES ('78901234-2', 'Distribuidora Fénix Austral', '934567890', 'pedidos@fenixaustral.example.com');
+
+
+INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
+VALUES (1, 'MNG-0001', 'La Espada del Alba', 'Kenji Aoyama', 192, 1, 3, '76123450-1', 'Shonen', 'Peleas', NULL, NULL);
+INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
+VALUES (1, 'MNG-0002', 'Jardín de Cerezos Nocturnos', 'Mika Tachibana', 224, 3, 1, '76123450-1', 'Shojo', 'Romance', NULL, NULL);
+INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
+VALUES (1, 'MNG-0003', 'Ceniza y Acero', 'Ryota Kuroda', 300, 2, 3, '77654321-7', 'Seinen', 'Drama', NULL, NULL);
+INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
+VALUES (1, 'MNG-0004', 'Cancha Dorada', 'Haruka Mizuno', 160, 5, 2, '78901234-2', 'Josei', 'Deportes', NULL, NULL);
+INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
+VALUES (2, 'CMC-0001', 'Guardianes del Crepúsculo', 'Daniel Ferrer', 120, 1, 3, '77654321-7', NULL, NULL, 'DC', 'Estándar');
+INSERT INTO libro (id_tipo, codigo, titulo, autor, paginas, tomo, id_estado, rut_editorial, demografia, genero, franquicia, tipo_edicion)
+VALUES (2, 'CMC-0002', 'Legado de Hierro', 'Laura Quintana', 148, 2, 4, '78901234-2', NULL, NULL, 'Marvel', 'Coleccionista'); 
