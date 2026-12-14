@@ -3,7 +3,6 @@ package cl.duoc.demaciahmangastore.dao;
 import cl.duoc.demaciahmangastore.conexion.ConexionDMS;
 import cl.duoc.demaciahmangastore.model.Comic;
 import cl.duoc.demaciahmangastore.model.Editorial;
-import cl.duoc.demaciahmangastore.model.EstadoLibro;
 import cl.duoc.demaciahmangastore.model.Libro;
 import cl.duoc.demaciahmangastore.model.Manga;
 
@@ -72,7 +71,7 @@ public class LibroMySQLDAO implements LibroDAO {
                             rs.getString("franquicia"),
                             rs.getString("tipo_edicion"));
                 }
-                libro.setEstado(EstadoLibro.desdeId(rs.getInt("id_estado")));
+                libro.setEstado(estadoDesdeId(rs.getInt("id_estado")));
                 libro.setId(rs.getInt("id"));
                 libros.add(libro);
             }
@@ -121,13 +120,25 @@ public class LibroMySQLDAO implements LibroDAO {
         }
     }
 
+    
+    private String estadoDesdeId(int id) {
+        if (id < 1 || id > Libro.ESTADOS.size()) {
+            throw new PersistenciaException("Estado desconocido en la base de datos: " + id);
+        }
+        return Libro.ESTADOS.get(id - 1);
+    }
+
+    private int idDesdeEstado(String estado) {
+        return Libro.ESTADOS.indexOf(estado) + 1;
+    }
+
     private void asignarDatos(PreparedStatement ps, Libro libro) throws SQLException {
         ps.setString(2, libro.getCodigo());
         ps.setString(3, libro.getTitulo());
         ps.setString(4, libro.getAutor());
         ps.setInt(5, libro.getPaginas());
         ps.setInt(6, libro.getTomo());
-        ps.setInt(7, libro.getEstado().getId());
+        ps.setInt(7, idDesdeEstado(libro.getEstado()));
         ps.setString(8, libro.getEditorial().getRut());
 
         if (libro instanceof Manga manga) {
