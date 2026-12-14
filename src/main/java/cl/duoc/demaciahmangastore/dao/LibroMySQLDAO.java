@@ -120,7 +120,7 @@ public class LibroMySQLDAO implements LibroDAO {
         }
     }
 
-    
+
     private String estadoDesdeId(int id) {
         if (id < 1 || id > Libro.ESTADOS.size()) {
             throw new PersistenciaException("Estado desconocido en la base de datos: " + id);
