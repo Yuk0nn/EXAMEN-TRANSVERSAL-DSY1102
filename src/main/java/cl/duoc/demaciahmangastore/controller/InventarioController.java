@@ -1,15 +1,13 @@
 package cl.duoc.demaciahmangastore.controller;
 
-import cl.duoc.demaciahmangastore.dao.EditorialDAO;
-import cl.duoc.demaciahmangastore.dao.EditorialMySQLDAO;
-import cl.duoc.demaciahmangastore.dao.LibroDAO;
-import cl.duoc.demaciahmangastore.dao.LibroMySQLDAO;
+import cl.duoc.demaciahmangastore.App;
 import cl.duoc.demaciahmangastore.dao.PersistenciaException;
 import cl.duoc.demaciahmangastore.model.Comic;
 import cl.duoc.demaciahmangastore.model.Editorial;
-import cl.duoc.demaciahmangastore.model.EstadoLibro;
 import cl.duoc.demaciahmangastore.model.Libro;
 import cl.duoc.demaciahmangastore.model.Manga;
+import cl.duoc.demaciahmangastore.repository.EditorialRepository;
+import cl.duoc.demaciahmangastore.repository.LibroRepository;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -26,10 +24,11 @@ import java.util.List;
 import java.util.Locale;
 
 
-public class MainController {
+public class InventarioController {
 
-    private final LibroDAO libroDAO = new LibroMySQLDAO();
-    private final EditorialDAO editorialDAO = new EditorialMySQLDAO();
+
+    private final LibroRepository libroRepository;
+    private final EditorialRepository editorialRepository;
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
@@ -47,7 +46,7 @@ public class MainController {
     @FXML private TextField txtPaginas;
     @FXML private TextField txtTomo;
     @FXML private ComboBox<Editorial> cbEditorial;
-    @FXML private ComboBox<EstadoLibro> cbEstado;
+    @FXML private ComboBox<String> cbEstado;
 
     @FXML private VBox boxManga;
     @FXML private ComboBox<String> cbDemografia;
@@ -85,6 +84,11 @@ public class MainController {
 
     private Libro enEdicion;
 
+    public InventarioController(LibroRepository libroRepository, EditorialRepository editorialRepository) {
+        this.libroRepository = libroRepository;
+        this.editorialRepository = editorialRepository;
+    }
+
     @FXML
     private void initialize() {
         cbTipo.setItems(FXCollections.observableArrayList(Manga.TIPO, Comic.TIPO));
@@ -94,7 +98,7 @@ public class MainController {
         cbGenero.setItems(FXCollections.observableArrayList(Manga.GENEROS));
         cbFranquicia.setItems(FXCollections.observableArrayList(Comic.FRANQUICIAS));
         cbTipoEdicion.setItems(FXCollections.observableArrayList(Comic.TIPOS_EDICION));
-        cbEstado.setItems(FXCollections.observableArrayList(EstadoLibro.values()));
+        cbEstado.setItems(FXCollections.observableArrayList(Libro.ESTADOS));
 
         colId.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getId()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
@@ -105,7 +109,7 @@ public class MainController {
         colEditorial.setCellValueFactory(c ->
                 new SimpleStringProperty(c.getValue().getEditorial().getNombre()));
         colEstado.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getEstado().toString()));
+                new SimpleStringProperty(c.getValue().getEstado()));
         colPrecio.setCellValueFactory(c ->
                 new SimpleStringProperty(formatearPrecio(c.getValue().calcularPrecio())));
         tabla.setPlaceholder(new Label("No hay libros para mostrar."));
@@ -132,14 +136,14 @@ public class MainController {
         try {
             validarReglas(libro);
             if (enEdicion == null) {
-                libroDAO.insertar(libro);
+                libroRepository.agregar(libro);
                 cargarTabla();
                 limpiarFormulario();
                 mostrarExito(describir(libro) + " registrado correctamente.");
             } else {
                 libro.setId(enEdicion.getId());
                 libro.setEstado(enEdicion.getEstado());
-                libroDAO.actualizar(libro);
+                libroRepository.actualizar(libro);
                 cargarTabla();
                 limpiarFormulario();
                 mostrarExito(describir(libro) + " actualizado correctamente.");
@@ -187,6 +191,12 @@ public class MainController {
 
 
     @FXML
+    private void onVolverInicio() {
+        App.mostrarVista(tabla, App.VISTA_BIENVENIDA);
+    }
+
+
+    @FXML
     private void onCancelar() {
         limpiarFormulario();
         mostrarInfo("Edición cancelada.");
@@ -201,7 +211,7 @@ public class MainController {
             return;
         }
         try {
-            libroDAO.eliminar(seleccionado.getId());
+            libroRepository.eliminar(seleccionado.getId());
         } catch (PersistenciaException e) {
             mostrarError("Error al eliminar la información: " + e.getMessage());
             return;
@@ -221,14 +231,14 @@ public class MainController {
             mostrarError("Selecciona un libro de la tabla para avanzar su estado.");
             return;
         }
-        EstadoLibro siguiente = seleccionado.getEstado().siguiente();
+        String siguiente = seleccionado.siguienteEstado();
         if (siguiente == null) {
             mostrarError(describir(seleccionado) + " ya está en el estado final (Vendido).");
             return;
         }
         try {
             seleccionado.setEstado(siguiente);
-            libroDAO.actualizar(seleccionado);
+            libroRepository.actualizar(seleccionado);
             cargarTabla();
             mostrarExito(describir(seleccionado) + " pasó al estado «" + siguiente + "».");
         } catch (PersistenciaException e) {
@@ -265,7 +275,7 @@ public class MainController {
         }
 
         try {
-            editorialDAO.insertar(editorial);
+            editorialRepository.agregar(editorial);
         } catch (PersistenciaException e) {
             mostrarError(e.getMessage());
             return;
@@ -281,33 +291,20 @@ public class MainController {
 
     private void validarReglas(Libro nuevo) {
         int idActual = (enEdicion != null) ? enEdicion.getId() : -1;
-        List<Libro> otros = libroDAO.obtenerTodas().stream()
-                .filter(l -> l.getId() != idActual)
-                .toList();
 
-
-        boolean codigoRepetido = otros.stream()
-                .anyMatch(l -> l.getCodigo().equalsIgnoreCase(nuevo.getCodigo()));
-        if (codigoRepetido) {
+        if (libroRepository.existeCodigo(nuevo.getCodigo(), idActual)) {
             throw new IllegalArgumentException("Código: " + nuevo.getCodigo() + " ya está registrado.");
         }
 
-
-        long deLaEditorial = otros.stream()
-                .filter(l -> l.getEditorial().equals(nuevo.getEditorial()))
-                .count();
+        long deLaEditorial = libroRepository.contarPorEditorial(nuevo.getEditorial(), idActual);
         if (deLaEditorial >= MAX_LIBROS_POR_EDITORIAL) {
             throw new IllegalArgumentException("La editorial " + nuevo.getEditorial().getNombre()
                     + " ya tiene " + MAX_LIBROS_POR_EDITORIAL + " libros asociados (máximo permitido).");
         }
 
-
-        EstadoLibro estadoNuevo = (enEdicion != null) ? enEdicion.getEstado() : EstadoLibro.SOLICITADO;
-        if (estadoNuevo != EstadoLibro.VENDIDO) {
-            long delMismoTipo = otros.stream()
-                    .filter(l -> l.getTipo().equals(nuevo.getTipo()))
-                    .filter(l -> l.getEstado() != EstadoLibro.VENDIDO)
-                    .count();
+        String estadoNuevo = (enEdicion != null) ? enEdicion.getEstado() : Libro.ESTADO_INICIAL;
+        if (!Libro.ESTADO_VENDIDO.equals(estadoNuevo)) {
+            long delMismoTipo = libroRepository.contarEnInventarioPorTipo(nuevo.getTipo(), idActual);
             if (nuevo instanceof Manga && delMismoTipo >= MAX_MANGAS) {
                 throw new IllegalArgumentException("Se alcanzó la capacidad máxima de " + MAX_MANGAS
                         + " mangas en inventario (sin contar los vendidos).");
@@ -321,7 +318,7 @@ public class MainController {
 
     private void cargarTabla() {
         try {
-            tabla.setItems(FXCollections.observableArrayList(libroDAO.obtenerTodas()));
+            tabla.setItems(FXCollections.observableArrayList(libroRepository.obtenerTodos()));
         } catch (PersistenciaException e) {
             tabla.getItems().clear();
             mostrarError("Error al leer la información: " + e.getMessage());
@@ -333,7 +330,7 @@ public class MainController {
     private void cargarEditoriales() {
         Editorial seleccionada = cbEditorial.getValue();
         try {
-            cbEditorial.setItems(FXCollections.observableArrayList(editorialDAO.obtenerTodas()));
+            cbEditorial.setItems(FXCollections.observableArrayList(editorialRepository.obtenerTodas()));
         } catch (PersistenciaException e) {
             cbEditorial.getItems().clear();
             mostrarError("Error al leer las editoriales: " + e.getMessage());
@@ -354,18 +351,9 @@ public class MainController {
     }
 
     private void actualizarResumen() {
-        double total = 0;
-        long disponibles = 0;
-        for (Libro libro : tabla.getItems()) {
-            if (libro.getEstado() != EstadoLibro.VENDIDO) {
-                total += libro.calcularPrecio();
-            }
-            if (libro.estaDisponibleParaVenta()) {
-                disponibles++;
-            }
-        }
-        lblValorTotal.setText("Valor total del inventario: " + formatearPrecio(total));
-        lblDisponibles.setText("Disponibles para venta: " + disponibles);
+        lblValorTotal.setText("Valor total del inventario: "
+                + formatearPrecio(libroRepository.calcularValorInventario()));
+        lblDisponibles.setText("Disponibles para venta: " + libroRepository.contarDisponiblesParaVenta());
     }
 
     private Libro crearDesdeFormulario() {
@@ -420,7 +408,7 @@ public class MainController {
         txtPaginas.clear();
         txtTomo.clear();
         cbEditorial.setValue(null);
-        cbEstado.setValue(EstadoLibro.SOLICITADO);
+        cbEstado.setValue(Libro.ESTADO_INICIAL);
         cbDemografia.setValue(null);
         cbGenero.setValue(null);
         cbFranquicia.setValue(null);
