@@ -17,4 +17,14 @@ public class ConexionDMS {
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, CLAVE);
     }
+
+    public static void cerrar(Connection con) throws SQLException{
+        if (con != null) {
+            try {
+                con.close();
+            }catch (SQLException e) {
+                throw new SQLException(e.getMessage());
+            }
+        }
+    }
 }
