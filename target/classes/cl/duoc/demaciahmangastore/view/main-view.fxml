@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="cl.duoc.demaciahmangastore.controller.MainController"
+      fx:controller="cl.duoc.demaciahmangastore.controller.InventarioController"
       spacing="12" prefWidth="1200" prefHeight="680" style="-fx-font-size: 13px;">
     <padding>
         <Insets top="16" right="16" bottom="16" left="16"/>

@@ -1,5 +1,6 @@
 package cl.duoc.demaciahmangastore.model;
 
+import java.util.List;
 import java.util.Locale;
 
 public abstract class Libro implements IComercializable {
@@ -13,6 +14,11 @@ public abstract class Libro implements IComercializable {
     public static final int MIN_TOMO = 1;
     public static final int MAX_TOMO = 100;
 
+    public static final List<String> ESTADOS = List.of("Solicitado", "En tránsito", "En bodega", "Vendido");
+    public static final String ESTADO_INICIAL = "Solicitado";
+    public static final String ESTADO_EN_BODEGA = "En bodega";
+    public static final String ESTADO_VENDIDO = "Vendido";
+
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
     private int id;
@@ -21,7 +27,7 @@ public abstract class Libro implements IComercializable {
     private String autor;
     private int paginas;
     private int tomo;
-    private EstadoLibro estado = EstadoLibro.SOLICITADO;
+    private String estado = ESTADO_INICIAL;
     private Editorial editorial;
 
     protected Libro(String codigo, String titulo, String autor, int paginas, int tomo, Editorial editorial) {
@@ -121,15 +127,21 @@ public abstract class Libro implements IComercializable {
         this.tomo = tomo;
     }
 
-    public EstadoLibro getEstado() {
+    public String getEstado() {
         return estado;
     }
 
-    public void setEstado(EstadoLibro estado) {
-        if (estado == null) {
-            throw new IllegalArgumentException("Estado: es obligatorio.");
+    public void setEstado(String estado) {
+        if (estado == null || !ESTADOS.contains(estado)) {
+            throw new IllegalArgumentException("Estado: debe ser Solicitado, En tránsito, En bodega o Vendido.");
         }
         this.estado = estado;
+    }
+
+    /** Devuelve el estado que sigue en el flujo del libro, o null si ya está en el estado final. */
+    public String siguienteEstado() {
+        int posicion = ESTADOS.indexOf(estado);
+        return posicion + 1 < ESTADOS.size() ? ESTADOS.get(posicion + 1) : null;
     }
 
     public Editorial getEditorial() {
@@ -145,7 +157,7 @@ public abstract class Libro implements IComercializable {
 
     @Override
     public boolean estaDisponibleParaVenta() {
-        return estado == EstadoLibro.EN_BODEGA;
+        return ESTADO_EN_BODEGA.equals(estado);
     }
 
     @Override

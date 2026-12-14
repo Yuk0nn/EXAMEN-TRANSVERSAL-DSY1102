@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 public class Editorial {
 
-    private static final Pattern FORMATO_RUT = Pattern.compile("^\\d{7,8}-[1-9K]$");
+    private static final Pattern FORMATO_RUT = Pattern.compile("^\\d{7,8}-[\\dK]$");
     private static final Pattern FORMATO_TELEFONO = Pattern.compile("^\\d{9}$");
     private static final Pattern FORMATO_CORREO = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
     private static final int MAX_NOMBRE = 100;
@@ -49,7 +49,7 @@ public class Editorial {
         }
         return rut;
     }
-    
+
     private static String validarNombre(String texto) {
         if (texto == null || texto.trim().isEmpty()) {
             throw new IllegalArgumentException("Nombre de la editorial: es obligatorio.");
