@@ -120,7 +120,7 @@ public class LibroMySQLDAO implements LibroDAO {
             throw new PersistenciaException("No fue posible eliminar el libro de la base de datos.", e);
         }
     }
-    
+
     private void asignarDatos(PreparedStatement ps, Libro libro) throws SQLException {
         ps.setString(2, libro.getCodigo());
         ps.setString(3, libro.getTitulo());
